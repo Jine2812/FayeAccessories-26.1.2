@@ -1,0 +1,45 @@
+
+name: Build FAYE Accessories
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ "main", "master" ]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Extract project ZIP
+        run: |
+          unzip -q FayeAccessories-26.1.2-GitHub-Build-v7.zip
+          ls -la
+
+      - name: Set up JDK 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.2.1'
+
+      - name: Build mod
+        working-directory: FayeAccessories-26.1.2-BuildProject
+        run: gradle --no-daemon clean build
+
+      - name: Upload JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: FayeAccessories-26.1.2
+          path: FayeAccessories-26.1.2-BuildProject/build/libs/*.jar
+          if-no-files-found: error
+          
